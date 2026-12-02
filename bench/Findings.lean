@@ -160,9 +160,41 @@ def layering : List Finding := [
 ]
 #guard layering.all (fun f => 1 ≤ f.severity ∧ f.severity ≤ 3 ∧ f.note ≠ "")
 
+/-- Reuse review 2026-11-27: not a bench run; duplicates and reimplementations in the tree,
+against `LeanSpec/Spec/Reuse.lean`. `req` names the Reuse row. The first seven were found
+by reading and fixed in apply; the next three were found by `#no_identical_bodies` the
+first time it ran, and fixed; the last two are open, downstream. -/
+def reuse : List Finding := [
+  ⟨"reuse-review-2026-11-27", "noIdenticalBodies", .flaw, 2, "LeanSpec/Reflection.lean, Wiki.lean, Codec/Reflection.lean, Codec/Applicative.lean nb",
+   "fixed: the same private `nb` literal constructor for `NonBlank` was written four times; now `NonBlank.lit` beside `NonBlank` in lean-kb"⟩,
+  ⟨"reuse-review-2026-11-27", "noIdenticalBodies", .flaw, 2, "lean-kb LeanKb/Kb.lean sensitive, LeanSpec/KbAdapter/Wiki.lean containsSecret",
+   "fixed: secret detection was written twice with the same body, private in lean-kb and public in the adapter; now `Kb.containsSecret` in lean-kb, reused by the adapter"⟩,
+  ⟨"reuse-review-2026-11-27", "reuseWhatIsReachable", .flaw, 1, "lean-kb LeanUtil.lean joinSep, LeanSpec/ProcessSkill.lean joinSep",
+   "fixed: `joinSep` rewrote `String.intercalate` with no reason; removed with its alias, and `LeanJson` uses `String.intercalate`. The review first said nothing used it: `LeanJson` did, and the build said so"⟩,
+  ⟨"reuse-review-2026-11-27", "copiesDeclared", .flaw, 1, "LeanSpec/Core/Check.lean dups, LeanSpec/ProcessSkill.lean duplicateIds",
+   "fixed: one job, two unrelated implementations across the import firewall; `Core.duplicates` now carries `@[reimplements LeanSpec.duplicateIds]` and agrees with it on samples"⟩,
+  ⟨"reuse-review-2026-11-27", "copiesDeclared", .testGap, 1, "lean-kb LeanUtil.lean splitChars, hasInfix, nonemptyText",
+   "fixed: the kernel-reducible forms gave their reason only in a docstring; now declared with `reimplements`, their agreement checks moved to lean-kb's `LeanKb.Agreement`"⟩,
+  ⟨"reuse-review-2026-11-27", "duplicationCheckedByLean", .testGap, 2, "LeanSpec/Tests/Reuse.lean",
+   "fixed: no test looked for duplicates; `#no_identical_bodies` and `#reimplementations_agree` run in `lake test`. The first version missed private copies, because an `autoParam` default carries its source position; a planted duplicate showed it"⟩,
+  ⟨"reuse-review-2026-11-27", "skillsTeachReuse", .flaw, 2, "LeanSpec/Workflow/ApplyArchive.lean, Propose.lean, Core/Cli.lean",
+   "fixed: no skill asked an agent to search before writing a definition; both skills and `spec help` now carry the rule, and a silent copy is an antipattern"⟩,
+  ⟨"reuse-review-2026-11-27", "noIdenticalBodies", .flaw, 2, "lean-kb LeanKb/Kb.lean, Determination.lean nb",
+   "fixed: two more `nb` copies in lean-kb, which reading lean-spec alone did not find"⟩,
+  ⟨"reuse-review-2026-11-27", "noIdenticalBodies", .flaw, 2, "LeanSpec/Reflection.lean, Wiki.lean, Codec/Reflection.lean rid, runid",
+   "fixed: `rid` and `runid` were each written three times; now `ReflectionId.lit` and `RunId.lit`"⟩,
+  ⟨"reuse-review-2026-11-27", "noIdenticalBodies", .flaw, 2, "LeanSpec/KbAdapter/Wiki.lean reflToItem",
+   "fixed: `reflToItem` was `Wiki.itemOf` under another name; the adapter uses `Wiki.itemOf`, its two lemmas renamed `itemOf_id` and `itemOf_provenance`"⟩,
+  ⟨"reuse-review-2026-11-27", "reuseWhatIsReachable", .flaw, 2, "lean-spec-agent LeanSpecAgent/Loop.lean:29",
+   "open: lean-spec-agent calls the removed `LeanSpec.joinSep`; when it moves to this lean-spec it writes `String.intercalate`"⟩,
+  ⟨"reuse-review-2026-11-27", "reuseWhatIsReachable", .flaw, 1, "business-kb lean-skills Skills/Impl/Types.lean:127, examples DataContractDemo/Engine.lean:93",
+   "open: business-kb defines its own `joinSep` twice, both `String.intercalate`; the scan covers the lean-spec family only"⟩
+]
+#guard reuse.all (fun f => 1 ≤ f.severity ∧ f.severity ≤ 3 ∧ f.note ≠ "")
+
 #guard findings.all (fun f => 1 ≤ f.severity ∧ f.severity ≤ 3 ∧ f.run ≠ "" ∧ f.note ≠ "")
 
 -- Every finding of every round is well-formed and becomes a reflection.
-#guard (findings ++ round2 ++ round3 ++ round4 ++ round4b ++ round5 ++ round6 ++ layering).all fun f => f.wellFormed && f.converts
+#guard (findings ++ round2 ++ round3 ++ round4 ++ round4b ++ round5 ++ round6 ++ layering ++ reuse).all fun f => f.wellFormed && f.converts
 
 end Bench

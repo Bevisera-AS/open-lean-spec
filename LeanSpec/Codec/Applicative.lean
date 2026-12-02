@@ -310,7 +310,6 @@ private def pairCodec : Codec RawPair Pair :=
       intro p d
       simpa using toDomain.complete d }
 
-private def nb (s : String) (h : LeanUtil.nonemptyText s = true := by decide +kernel) : NonBlank := ⟨s, h⟩
 
 -- Decodes a well-formed pair.
 #guard match pairCodec.decode "ex" { a := "x", b := "y" } with
@@ -323,7 +322,7 @@ private def nb (s : String) (h : LeanUtil.nonemptyText s = true := by decide +ke
   | .ok _ => false
 
 -- Round-trip (what `complete` proves), on a concrete value.
-#guard match pairCodec.decode "ex" (pairCodec.encode { a := nb "x", b := nb "y" }) with
+#guard match pairCodec.decode "ex" (pairCodec.encode { a := NonBlank.lit "x", b := NonBlank.lit "y" }) with
   | .ok d => d.a.value == "x" && d.b.value == "y"
   | .error _ => false
 

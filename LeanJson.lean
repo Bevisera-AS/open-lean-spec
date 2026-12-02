@@ -1,13 +1,10 @@
 module
 
 public import Lean.Data.Json
-public import LeanUtil
-public meta import LeanUtil
 
 namespace LeanJson
 
 open Lean
-open LeanUtil
 
 public section
 
@@ -28,7 +25,7 @@ public def DecodeError.pretty : DecodeError → String
   | .expectedArray ctx => s!"{ctx}: array expected"
   | .missingField ctx field => s!"{ctx}: missing field `{field}`"
   | .wrongType ctx field expected => s!"{ctx}.{field}: expected {expected}"
-  | .unknownFields ctx fields => s!"{ctx}: unknown fields {joinSep ", " fields}"
+  | .unknownFields ctx fields => s!"{ctx}: unknown fields {", ".intercalate fields}"
   | .invalidTag ctx field value => s!"{ctx}.{field}: unknown tag `{value}`"
   | .illFormed ctx detail => s!"{ctx}: {detail}"
 

@@ -112,8 +112,6 @@ public theorem validate_complete (skill : LeanSpec.ProcessSkill) (path : String)
 
 end Raw.ProcessSkill
 
-public def joinSep : String → List String → String := LeanUtil.joinSep
-
 public def duplicateIds (ids : Array String) : Array String :=
   let rec go (seen dups : Array String) : List String → Array String
     | [] => dups

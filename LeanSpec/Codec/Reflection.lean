@@ -186,19 +186,11 @@ end
 
 /-! ## Worked examples (executable `#guard`s) -/
 
-private def nb (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : NonBlank := ⟨s, h⟩
-
-private def rid (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : ReflectionId := ⟨s, h⟩
-
-private def runid (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : RunId := ⟨s, h⟩
 
 private def exR : Reflection :=
-  { id := rid "wiki.read-first", kind := .strategy
-    learning := nb "read the snapshot before proposing a delta"
-    derivedFrom := ⟨#[runid "run-1", runid "run-2"], by decide +kernel⟩
+  { id := ReflectionId.lit "wiki.read-first", kind := .strategy
+    learning := NonBlank.lit "read the snapshot before proposing a delta"
+    derivedFrom := ⟨#[RunId.lit "run-1", RunId.lit "run-2"], by decide +kernel⟩
     promoted := .skill }
 
 -- Domain round-trip: encode then decode recovers the same reflection (compared by

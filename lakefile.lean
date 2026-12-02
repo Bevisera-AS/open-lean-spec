@@ -12,8 +12,9 @@ modules are `LeanKb.Kb`, `LeanKb.Determination`, `LeanKb.WikiAccess`,
 import it; the agent library `LeanSpec` never does, which
 `LeanSpec/Tests/ImportFirewall.lean` enforces, so a workspace that imports
 `LeanSpec` still builds Core, Logic and `Lean` and nothing of lean-kb.
-For development against a local checkout: `require «lean-kb» from "../open-lean-kb"`. -/
-require «lean-kb» from git "https://gitlab.com/bevisera/open-lean-kb.git" @ "v0.1.0"
+Pinned to the public release, so CI and any consumer fetch it over HTTPS with no
+key. For development against a local checkout: `require «lean-kb» from "../open-lean-kb"`. -/
+require «lean-kb» from git "https://gitlab.com/bevisera/open-lean-kb.git" @ "v0.2.0"
 
 /-- Shared JSON field helpers. Not the agent kernel. -/
 lean_lib LeanJson where
@@ -78,7 +79,8 @@ lean_lib LeanSpecKb where
     `LeanSpec.WikiStore,
     `LeanSpec.Codec.Reflection,
     .submodules `LeanSpec.KbAdapter,
-    `LeanSpec.Tests.KernelPredicates
+    `LeanSpec.Tests.KernelPredicates,
+    `LeanSpec.Tests.Reuse
   ]
 
 /- The executables are not default targets. `lake check` exports every default

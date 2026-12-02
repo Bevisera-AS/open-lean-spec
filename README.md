@@ -18,52 +18,12 @@ docstring is a label, never the claim. The source is
 
 ## What the bench showed
 
-The same brief, tasks and models, with only the medium of the spec changed
-(`bench/`, rounds 1 to 4, 148 scored runs):
-
-| model | spec | runs | mean output tokens | runs with no spec drift | hidden cases |
-|---|---|---|---|---|---|
-| haiku | Markdown | 56 | 46.6k | 9 | 100% |
-| haiku | Lean | 68 | 28.8k | 66 | 100% |
-| sonnet | Markdown | 12 | 14.0k | 7 | 100% |
-| sonnet | Lean | 12 | 9.1k | 11 | 100% |
-
-Round 5 (2026-10-27) repeats the comparison with a value comparator for the
-Markdown tests, a third arm `logic` (`IOReq` properties with examples attached) and,
-for each arm, a variant with a reviewer agent gating every spec change (`+gate`):
-
-| model | arm | runs | hidden | no spec drift | mean output tokens | mean input tokens | wall s |
-|---|---|---|---|---|---|---|---|
-| haiku | core | 8 | 8/8 | 8/8 | 14.1k | 280k | 203 |
-| haiku | core+gate | 8 | 8/8 | 8/8 | 34.3k | 622k | 269 |
-| haiku | logic | 8 | 8/8 | 8/8 | 30.2k | 699k | 277 |
-| haiku | logic+gate | 8 | 8/8 | 6/8 | 78.5k | 1747k | 478 |
-| haiku | md | 8 | 8/8 | 6/8 | 26.4k | 393k | 135 |
-| haiku | md+gate | 8 | 8/8 | 8/8 | 50.0k | 908k | 308 |
-| sonnet | core | 8 | 8/8 | 8/8 | 4.0k | 74k | 80 |
-| sonnet | core+gate | 8 | 8/8 | 8/8 | 10.0k | 238k | 197 |
-| sonnet | logic | 8 | 8/8 | 8/8 | 4.8k | 112k | 90 |
-| sonnet | logic+gate | 8 | 8/8 | 8/8 | 12.8k | 293k | 222 |
-| sonnet | md | 8 | 8/8 | 8/8 | 5.6k | 79k | 76 |
-| sonnet | md+gate | 8 | 8/8 | 8/8 | 13.3k | 292k | 205 |
-
-What holds across both rounds: an agent that writes the spec as Lean declarations
-with examples builds the same program with fewer output tokens (about half on
-Haiku, 70% on Sonnet). What round 5 corrected: most of the Markdown drift in rounds
-1 to 4 was the harness comparing JSON as text; with a value comparator Markdown
-drifts in 2 of 16 runs, Lean in 0 of 32 without the gate. The property surface
-costs more tokens than the example surface without a correctness gain, so
-`Req.holds` stays the default for black-box programs; the reviewer gate removes
-drift only on Haiku Markdown and roughly doubles tokens, so it is an option, not
-the default loop. The decisions and the typed findings are in
-`docs/lean-spec-3-plan.md`, step 8, and `bench/Findings.lean`.
-No run in either round wrote a theorem: every Lean-arm row closed in `report` as
-`tested`, and none earned the mark below. What the bench measured is the example
-discipline; the kernel evidence is a separate claim with its own gaps. The first
-Lean-target runs on a weaker model (glm-5.3-flash, glm-5.2) had correct programs and
-never finished, because a proof that would not close sat in the program's build;
-that is what the bar, the sketches and `Evidence.lean` answer, and round 6
-measures it.
+With the same brief, tasks and models, an agent that writes the spec as Lean
+declarations with examples builds the same program with fewer output tokens (about
+half on Haiku, 70% on Sonnet) and its spec drifts less: 0 of 32 Lean runs in round 5
+against 2 of 16 Markdown runs. No run wrote a theorem, so what the bench measured is
+the example discipline, not the kernel evidence. The tables, the corrections between
+rounds and the open questions are in [`docs/spec-drift.md`](docs/spec-drift.md).
 
 ## The loop
 
@@ -179,6 +139,29 @@ a signature; commit the statement next to the spec so the commit binds it.
 Worked examples: [`LeanSpec/Logic/Demo/Theme.lean`](LeanSpec/Logic/Demo/Theme.lean)
 and [`TempConverter.lean`](LeanSpec/Logic/Demo/TempConverter.lean).
 
+## Read-back (proposed)
+
+A docstring is a label, never the claim, and nothing yet checks that the two agree:
+`/-- Returns the larger of a and b. -/` over a `Prop` that says only `result ≥ a`
+builds, proves and earns the mark. A read-back is the check for that: a reader who is
+not the author restates the `Prop` in plain words without seeing the label, a judge
+compares the restatement with the label, and the verdict is recorded against the
+requirement's digest and the label it was compared with.
+
+[`LeanSpec/Spec/ReadBack.lean`](LeanSpec/Spec/ReadBack.lean) proposes it as a spec of
+the library, twelve requirements with a model and a counter-model for each:
+
+- the reader sees the claim and never the label, and the author's own read does not count;
+- a read-back goes stale when the `Prop`, an example or the label changes;
+- one dispute disputes the label, and agreeing reads do not outvote it;
+- the verdict is a model's opinion: it never closes a row and never blocks the mark;
+- a label that is `disputed`, or `unread`, is printed on the row at every bar, as
+  `vacuous` is, for a person to read.
+
+Phase: propose. `Logic.Core` does not carry it yet, so every row is `model` and the
+statement withholds the mark; `lake exe lean-spec-logic-statement` prints it. The idea
+is claimcheck's (Graciolli and Amin), which LemmaScript runs on every contract line.
+
 ## Black-box programs
 
 A Python or C++ program is an `IOSig` (`run : Json → Json`). A requirement about it
@@ -258,7 +241,8 @@ what the checkers found, why, and how the CI job is set up.
 
 - `LeanSpec/Core/` — `Ex`, `IOSig`, `Req.holds`, `IOReq`, the JSON runner, structural checks and the `spec` CLI.
 - `LeanSpec/Logic/Core.lean` — requirements as `Prop`s: the attributes, gaps, `spec_statement`, `spec%`.
-- `bench/` — the Markdown-vs-Lean benchmark: harness, tasks, scored results, typed findings.
+- `bench/` — the Markdown-vs-Lean benchmark: harness, tasks, scored results, typed findings; results in `docs/spec-drift.md`.
+- `LeanSpec/Spec/` — changes to lean-spec proposed as specs of the library: `Target`, `Layering`, `ReadBack`, `Reuse`.
 - `LeanSpec/Logic/Demo/` — worked examples; `LeanSpec/Logic/Tests.lean` — attribute and gap tests.
 - `LeanSpec/ProcessSkill.lean`, `Skillset.lean`, `Workflow/` — process skills and the `spec-change` skillset.
 - `LeanSpec/Validated.lean` — `NonBlank`, dotted ids, `NonEmptyArray` with proofs.

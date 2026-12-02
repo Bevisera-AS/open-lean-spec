@@ -21,11 +21,14 @@ skill applyChange := {
     ⟨"Keep `lake exe spec check` and `./test.sh` green; `./next` releases the next change request only when `test` passes.", by decide +kernel⟩,
     ⟨"Never edit a requirement, an example or a Prop to make the program or a proof go through; that is a new proposal.", by decide +kernel⟩,
     ⟨"For a Lean product, add `@[satisfies]` theorems `R impl` where a requirement can be proved; add `@[evidence R]` theorems about the functions where it cannot. A theorem with `sorry` is a sketch: listed, never counted. Only `@[satisfies]` closes a row.", by decide +kernel⟩,
-    ⟨"Do not write `@[sign_off]` axioms; implementation is not acceptance.", by decide +kernel⟩
+    ⟨"Do not write `@[sign_off]` axioms; implementation is not acceptance.", by decide +kernel⟩,
+    ⟨"Before you write a definition, search the workspace, its dependencies and the standard library; reuse what does the job, and never copy a definition from one module into another.", by decide +kernel⟩,
+    ⟨"A copy that must exist (the kernel cannot unfold the original, or an import firewall hides it) carries `@[reimplements ORIGINAL \"reason\"]` and an example on which both agree.", by decide +kernel⟩
   ], by decide +kernel⟩
   antipatterns := #[
     ⟨"Weakening a requirement or deleting an example during apply instead of proposing a change.", by decide +kernel⟩,
-    ⟨"Tagging a theorem `@[evidence]` for a requirement it does not bear on.", by decide +kernel⟩
+    ⟨"Tagging a theorem `@[evidence]` for a requirement it does not bear on.", by decide +kernel⟩,
+    ⟨"Rewriting a function the standard library or a dependency already has, or copying a helper into another module, without `@[reimplements]`.", by decide +kernel⟩
   ]
 }
 

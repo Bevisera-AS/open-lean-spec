@@ -62,6 +62,11 @@ public instance : BEq ReflectionId where
 
 namespace ReflectionId
 
+/-- A literal: the kernel proves it non-blank. The one literal constructor; tests and
+examples reuse it rather than define their own. -/
+@[expose] public def lit (s : String)
+    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : ReflectionId := ⟨s, h⟩
+
 public theorem ext {l r : ReflectionId} (h : l.value = r.value) : l = r := by
   cases l with
   | mk lv lp => cases r with | mk rv rp => cases h; rfl
@@ -249,22 +254,14 @@ end
 
 /-! ## Worked examples (executable `#guard`s) -/
 
-private def nb (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : NonBlank := ⟨s, h⟩
-
-private def rid (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : ReflectionId := ⟨s, h⟩
-
-private def runid (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : RunId := ⟨s, h⟩
 
 -- A learning consolidated from *two* runs — the WikiSkill move a one-shot
 -- `traceRef` could not express.
 private def consolidated : Reflection :=
-  { id := rid "wiki.nonemptyarray-obligation"
+  { id := ReflectionId.lit "wiki.nonemptyarray-obligation"
     kind := .failureMode
-    learning := nb "Agents forget the NonEmptyArray obligation on scenario lists"
-    derivedFrom := ⟨#[runid "run-001", runid "run-007"], by decide +kernel⟩
+    learning := NonBlank.lit "Agents forget the NonEmptyArray obligation on scenario lists"
+    derivedFrom := ⟨#[RunId.lit "run-001", RunId.lit "run-007"], by decide +kernel⟩
     promoted := .skill }
 
 -- Coherent when both source runs are known.

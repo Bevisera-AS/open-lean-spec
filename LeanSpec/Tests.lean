@@ -9,9 +9,20 @@ import LeanSpec.Tests.ProcessSkill
 import LeanSpec.Tests.Skillset
 import LeanSpec.Tests.Catalog
 import LeanSpec.Tests.KernelPredicates
+import LeanSpec.Tests.Reuse
+import LeanSpec
+import LeanSpec.Spec.Target
+import LeanSpec.Spec.Layering
+import LeanSpec.Spec.Reuse
+import LeanJson
+import LeanKb
 
 /-! `LeanSpec.Logic.Tests` is all `#guard`s: importing it here makes `lake test`
 fail when any of them does. -/
+
+/-! Reuse: everything of the family is imported above, so the scan sees all of it. -/
+#no_identical_bodies
+#reimplementations_agree
 
 open LeanSpec
 open LeanSpec.Workflow

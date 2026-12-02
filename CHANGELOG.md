@@ -19,6 +19,45 @@ development (see `LeanSpec/Kb.lean`'s trust-boundary note).
   every row is `model` until the lakefiles change.
 - `bench/Findings.lean`: `layering`, the findings of the layering review of
   2026-10-29 (five open, four fixed and kept as experience).
+- `LeanSpec/Spec/ReadBack.lean`: read-back, the label against the claim, as a spec. A
+  reader who is not the author restates the claim without seeing the docstring and a
+  judge compares the two; the verdict is reported, never evidence. Ten counter-models
+  and the model `proposal`; every row is `model` until `Logic.Core` ships a read-back.
+  `lean-spec-logic-statement` prints its statement.
+- `docs/spec-drift.md`: the bench results, moved out of the top of the README.
+- `LeanSpec/Spec/Reuse.lean`: no duplicates, no reinvention, as a spec. Six rows:
+  no two declarations with the same body, reuse what is in scope unless the kernel
+  needs its own form, every remaining copy declared with agreement evidence, the
+  kernel forms kept, a Lean test for identical bodies, and skills that teach reuse.
+  `today` and `purist` are counter-models; `applied` models the tree after apply.
+- `@[reimplements ORIGINAL "reason"]` (`LeanSpec.Core.Reimplements`): a copy that must
+  exist (the kernel cannot unfold the original, or an import firewall hides it) says
+  what it copies and why; `reimplementations env` reads them.
+- `lake test` runs `#no_identical_bodies` (two definitions of lean-spec, `LeanJson` or
+  lean-kb with the same type and body fail the build; test modules are exempt) and
+  `#reimplementations_agree` (every declared copy has true agreement evidence), in
+  `LeanSpec/Tests/Reuse.lean`.
+- `ReflectionId.lit` and `RunId.lit`, and from lean-kb `NonBlank.lit` and
+  `Kb.containsSecret`: the one literal constructor for each type and the one secret
+  check.
+- `process.proposeChange` and `process.applyChange` ask the agent to search the
+  workspace, its dependencies and the standard library before writing a definition,
+  and list an undeclared copy as an antipattern; `spec help` says the same.
+- `bench/Findings.lean`: `reuse`, the findings of the reuse review of 2026-11-27 (ten
+  fixed, two open downstream).
+
+### Changed
+- Requires lean-kb v0.2.0: `NonBlank.lit`, `Kb.containsSecret` and `LeanKb.Agreement`,
+  and no `LeanUtil.joinSep`.
+- `Core.Check`'s private `dups` is the public `LeanSpec.Core.duplicates`.
+- `LeanJson` no longer imports `LeanUtil`.
+- `Tests.KernelPredicates` checks only `validProcessSkillId`; the lean-kb forms are
+  checked in lean-kb.
+
+### Removed
+- `LeanSpec.joinSep` (use `String.intercalate`), `KbAdapter.containsSecret` (use
+  `Kb.containsSecret`) and `KbAdapter.reflToItem` (use `Wiki.itemOf`; its lemmas are
+  now `KbAdapter.itemOf_id` and `KbAdapter.itemOf_provenance`).
 
 ## [3.1.0] — 2026-10-29
 

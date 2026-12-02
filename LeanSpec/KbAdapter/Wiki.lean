@@ -59,16 +59,13 @@ that can contain secrets or PII (the turn-1 privacy gap). `id`/`kind`/`derivedFr
 (run ids)/`promoted` are structural and pass through.
 
 The scrubber is **clamp-to-fixpoint**: if `learning` trips the sensitivity detector
-(`containsSecret`, a stand-in for a real PII classifier), it is replaced wholesale
+(lean-kb's `Kb.containsSecret`, a stand-in for a real PII classifier), it is replaced wholesale
 by a fixed `[REDACTED]` placeholder. This shape is the realistic model for
 regulated redaction (replace, don't surgically edit) and it makes idempotence
 provable: the placeholder is itself not sensitive, so a second pass is the
 identity, and a clean learning is never touched. Crucially the placeholder is
 non-blank, so redaction *preserves the `NonBlank` payload invariant* — a scrubbed
 reflection is still a well-formed reflection. -/
-
-/-- Sensitivity detector (stand-in for a real PII/secret classifier). -/
-@[expose] public def containsSecret (s : String) : Bool := LeanUtil.hasInfix "SECRET:".toList s.toList
 
 /-- The redaction placeholder, proven non-blank so it can inhabit a `NonBlank`. -/
 public def redactedLearning : NonBlank := ⟨"[REDACTED]", by decide +kernel⟩
@@ -100,20 +97,15 @@ public instance : Kb.Redactable Reflection where
   redact_idempotent r := by
     simp only [scrubLearning_idem]
 
-/-- Lift a `Reflection` into a provisional `Item`. Its `derivedFrom` run ids become
-the item's provenance verbatim. -/
-@[expose] public def reflToItem (r : Reflection) : Kb.Item .provisional Reflection RunId :=
-  { payload := r, provenance := r.derivedFrom }
-
 /-- The lifted item's id is the reflection's id — `Identified` agrees with the
 domain notion of identity. -/
-public theorem reflToItem_id (r : Reflection) : (reflToItem r).id = r.id.value := by
-  simp only [reflToItem, Kb.Item.id, Kb.Identified.idOf]
+public theorem itemOf_id (r : Reflection) : (Wiki.itemOf r).id = r.id.value := by
+  simp only [Wiki.itemOf, Kb.Item.id, Kb.Identified.idOf]
 
 /-- The lifted item's provenance is exactly the reflection's `derivedFrom`. -/
-public theorem reflToItem_provenance (r : Reflection) :
-    (reflToItem r).provenance = r.derivedFrom := by
-  simp only [reflToItem]
+public theorem itemOf_provenance (r : Reflection) :
+    (Wiki.itemOf r).provenance = r.derivedFrom := by
+  simp only [Wiki.itemOf]
 
 /-! ## 1. Coherence: the agent-axis check IS the generic one
 
@@ -194,16 +186,16 @@ public theorem dedupUnion_eq (a b : Array RunId) :
     Kb.dedupUnion a b = LeanSpec.dedupUnion a b := rfl
 
 /-- **`Reflection.merge` is `Kb.merge` on the provisional axis.** When two
-reflections consolidate (`some m`), the merged item — lifted through `reflToItem` — has
+reflections consolidate (`some m`), the merged item — lifted through `Wiki.itemOf` — has
 exactly the payload and provenance the generic `Kb.merge` produces, boxed at
 `.provisional` (the degenerate meet). Provenance union, id/kind/learning retention,
 and the assurance floor all line up. -/
 public theorem merge_eq_kbMerge
     {a b m : Reflection} (h : Reflection.merge a b = some m) :
-    (reflToItem m).provenance
-      = (Kb.merge m (⟨.provisional, reflToItem a⟩ : Kb.Boxed Reflection RunId)
-          ⟨.provisional, reflToItem b⟩
-          (show Kb.Identified.idOf m = (reflToItem a).id by
+    (Wiki.itemOf m).provenance
+      = (Kb.merge m (⟨.provisional, Wiki.itemOf a⟩ : Kb.Boxed Reflection RunId)
+          ⟨.provisional, Wiki.itemOf b⟩
+          (show Kb.Identified.idOf m = (Wiki.itemOf a).id by
             -- `Reflection.merge` keeps `a`'s id, so `m.id = a.id`.
             simp only [Reflection.merge] at h
             split at h
@@ -215,7 +207,7 @@ public theorem merge_eq_kbMerge
     subst h
     -- LHS provenance is the wiki dedupUnion; RHS is the generic one. Bridge them
     -- via NonEmptyArray.ext (proof fields are irrelevant) and dedupUnion_eq.
-    simp only [reflToItem, Kb.merge]
+    simp only [Wiki.itemOf, Kb.merge]
     apply NonEmptyArray.ext
     exact (dedupUnion_eq a.derivedFrom.items b.derivedFrom.items).symm
   · contradiction
@@ -224,8 +216,8 @@ public theorem merge_eq_kbMerge
 never raises assurance (the anti-laundering law, specialised — the meet of
 `.provisional` with itself is `.provisional`). -/
 public theorem merge_stays_provisional (a b : Reflection) :
-    (Kb.merge a (⟨.provisional, reflToItem a⟩ : Kb.Boxed Reflection RunId)
-        ⟨.provisional, reflToItem b⟩ (show Kb.Identified.idOf a = (reflToItem a).id from rfl)).assurance
+    (Kb.merge a (⟨.provisional, Wiki.itemOf a⟩ : Kb.Boxed Reflection RunId)
+        ⟨.provisional, Wiki.itemOf b⟩ (show Kb.Identified.idOf a = (Wiki.itemOf a).id from rfl)).assurance
       = .provisional := by
   simp only [Kb.merge, Kb.Assurance.meet, Kb.Assurance.rank, Nat.le_refl, ite_true]
 
@@ -251,7 +243,7 @@ private def cleanRefl : Reflection :=
 #guard (Kb.Redactable.redact leakyRefl).id.value == "wiki.leak"
 #guard (Kb.Redactable.redact leakyRefl).derivedFrom.items.map (·.value) == #["run-050"]
 -- The generic store boundary (`admit`) inherits redaction: nothing crosses un-scrubbed.
-#guard (Kb.admit (reflToItem leakyRefl)).item.payload.learning.value == "[REDACTED]"
+#guard (Kb.admit (Wiki.itemOf leakyRefl)).item.payload.learning.value == "[REDACTED]"
 -- Idempotence, witnessed on a concrete leaky value.
 #guard (Kb.Redactable.redact (Kb.Redactable.redact leakyRefl)).learning.value
   == (Kb.Redactable.redact leakyRefl).learning.value

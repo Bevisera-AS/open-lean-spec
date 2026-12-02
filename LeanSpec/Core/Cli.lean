@@ -56,6 +56,10 @@ Closing a row by proof, when the product is itself a Lean value of the signature
 Levels and traceability: @[requirement must user] marks a stakeholder-level requirement (default
   level is system). A theorem `(h1 : R1 S) (h2 : R2 S) : U S` tagged @[refines] records that R1 and
   R2 refine U; U counts as closed once R1 and R2 are. A user requirement needs that or its own proof.
+Reuse: before you write a definition, look for one in the spec, the program, its dependencies and the
+  standard library, and use it; never copy one module's helper into another. A copy that must exist
+  (the kernel cannot unfold the original, or an import firewall hides it) says so, with an example on
+  which both agree: @[reimplements String.any \"decide +kernel cannot unfold String.any\"] def nonBlank ...
 Commands (lake exe spec ...):
   check        one JSON line {ok,reqs,examples,problems,evidence}; exit 0 iff ok
   emit         one JSON line per example {req,name,input,output}

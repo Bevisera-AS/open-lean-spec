@@ -350,29 +350,21 @@ end
 
 /-! ## Worked examples (executable `#guard`s) -/
 
-private def nb (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : NonBlank := ⟨s, h⟩
-
-private def rid (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : ReflectionId := ⟨s, h⟩
-
-private def runid (s : String)
-    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : RunId := ⟨s, h⟩
 
 private def r1 : Reflection :=
-  { id := rid "wiki.enum-canary", kind := .pattern
-    learning := nb "round-trip guards catch enum typos"
-    derivedFrom := ⟨#[runid "run-001", runid "run-002"], by decide +kernel⟩ }
+  { id := ReflectionId.lit "wiki.enum-canary", kind := .pattern
+    learning := NonBlank.lit "round-trip guards catch enum typos"
+    derivedFrom := ⟨#[RunId.lit "run-001", RunId.lit "run-002"], by decide +kernel⟩ }
 
 private def r1' : Reflection :=  -- same learning, overlapping + new run
-  { id := rid "wiki.enum-canary", kind := .pattern
-    learning := nb "round-trip guards catch enum typos"
-    derivedFrom := ⟨#[runid "run-002", runid "run-003"], by decide +kernel⟩ }
+  { id := ReflectionId.lit "wiki.enum-canary", kind := .pattern
+    learning := NonBlank.lit "round-trip guards catch enum typos"
+    derivedFrom := ⟨#[RunId.lit "run-002", RunId.lit "run-003"], by decide +kernel⟩ }
 
 private def r2 : Reflection :=  -- different learning
-  { id := rid "wiki.read-first", kind := .strategy
-    learning := nb "read the snapshot before proposing a delta"
-    derivedFrom := ⟨#[runid "run-009"], by decide +kernel⟩ }
+  { id := ReflectionId.lit "wiki.read-first", kind := .strategy
+    learning := NonBlank.lit "read the snapshot before proposing a delta"
+    derivedFrom := ⟨#[RunId.lit "run-009"], by decide +kernel⟩ }
 
 -- Recording one reflection mints a content-canonical consolidated node AND keeps the
 -- primary: two entries, unique ids, a supersedes edge. The canonical id IS the
@@ -431,12 +423,12 @@ private def r2 : Reflection :=  -- different learning
 
 private def wiki2 : Wiki := Wiki.record (Wiki.record {} r1) r2
 
-private def exReqW : NonBlank := nb "cap.x"
+private def exReqW : NonBlank := NonBlank.lit "cap.x"
 
 -- Cites a kept original the Wiki holds → coherent.
-#guard ({ requirement := exReqW, motivations := #[nb "wiki.enum-canary"] } : PromotionProposal).coherentInWiki wiki2
+#guard ({ requirement := exReqW, motivations := #[NonBlank.lit "wiki.enum-canary"] } : PromotionProposal).coherentInWiki wiki2
 -- Cites a reflection the Wiki lacks → refused.
-#guard !({ requirement := exReqW, motivations := #[nb "wiki.ghost"] } : PromotionProposal).coherentInWiki wiki2
+#guard !({ requirement := exReqW, motivations := #[NonBlank.lit "wiki.ghost"] } : PromotionProposal).coherentInWiki wiki2
 -- Pure human-authored proposal (no motivation) → allowed; the valve never forces the coupling.
 #guard ({ requirement := exReqW } : PromotionProposal).coherentInWiki wiki2
 
@@ -456,13 +448,13 @@ private def isProposeOk : Except AccessError PromotionProposal → Bool
 -- Promotion proposal needs .promoteCandidate AND a Wiki-coherent motivation.
 -- Refused below .promoteCandidate even with a coherent motivation.
 #guard !isProposeOk (wiki2.proposePromotion .maintain
-  { requirement := exReqW, motivations := #[nb "wiki.enum-canary"] })
+  { requirement := exReqW, motivations := #[NonBlank.lit "wiki.enum-canary"] })
 -- Allowed at .promoteCandidate with a motivation the Wiki holds (the kept original).
 #guard isProposeOk (wiki2.proposePromotion .promoteCandidate
-  { requirement := exReqW, motivations := #[nb "wiki.enum-canary"] })
+  { requirement := exReqW, motivations := #[NonBlank.lit "wiki.enum-canary"] })
 -- Refused at .promoteCandidate when the motivation is fabricated (not in the Wiki):
 -- no proposal with fabricated provenance ever reaches the human gate.
 #guard !isProposeOk (wiki2.proposePromotion .promoteCandidate
-  { requirement := exReqW, motivations := #[nb "wiki.ghost"] })
+  { requirement := exReqW, motivations := #[NonBlank.lit "wiki.ghost"] })
 
 end LeanSpec

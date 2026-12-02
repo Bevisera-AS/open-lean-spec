@@ -1,4 +1,5 @@
 import LeanSpec.Core.Types
+import LeanSpec.Core.Reimplements
 
 /-! Structural problems with a spec. Every rule is one line naming the violation
 and the fix; `check` prints them all. Requirement names are Lean names, so they
@@ -10,8 +11,10 @@ open Lean
 
 private def blank (s : String) : Bool := s.all Char.isWhitespace
 
-/-- Values that occur more than once, each listed once. -/
-private def dups (l : List String) : List String :=
+/-- Values that occur more than once, each listed once, in order of first occurrence. -/
+@[reimplements LeanSpec.duplicateIds
+  "the process library is a module-system package Core cannot import"]
+def duplicates (l : List String) : List String :=
   (l.filter fun x => (l.filter (· == x)).length > 1).eraseDups
 
 /-- Same input, different output: a contradiction between two examples. -/
@@ -38,7 +41,7 @@ private def ReqView.problems (r : ReqView) : List String :=
 def problems (rs : List ReqView) : List String :=
   let exs := rs.flatMap (·.examples)
   (if rs.isEmpty then ["spec has no requirements"] else []) ++
-  (dups (exs.map (·.name))).map (s!"duplicate example name '{·}'") ++
+  (duplicates (exs.map (·.name))).map (s!"duplicate example name '{·}'") ++
   rs.flatMap ReqView.problems ++ clashes exs
 
 private def e1 := ex "e1" (Json.str "a") (Json.str "x")

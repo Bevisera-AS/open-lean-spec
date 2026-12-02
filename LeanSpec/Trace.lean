@@ -23,6 +23,11 @@ public instance : BEq RunId where
 
 namespace RunId
 
+/-- A literal: the kernel proves it non-blank. The one literal constructor; tests and
+examples reuse it rather than define their own. -/
+@[expose] public def lit (s : String)
+    (h : LeanUtil.nonemptyText s = true := by decide +kernel) : RunId := ⟨s, h⟩
+
 public theorem ext {l r : RunId} (h : l.value = r.value) : l = r := by
   cases l with
   | mk lv lp => cases r with | mk rv rp => cases h; rfl
