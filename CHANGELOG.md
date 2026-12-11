@@ -50,6 +50,10 @@ development (see `LeanSpec/Kb.lean`'s trust-boundary note).
   fixed, two open downstream).
 
 ### Changed
+- Toolchain is Lean 4.37.0-rc2 (`lean-toolchain`, `ci/Dockerfile`). Its `Json.parse`
+  rejects duplicate object keys, so the big-literal `json%` path keeps the last value of
+  a repeated key itself, as the stock macro does. `ImportedConsts` has no `toList`;
+  `#no_identical_bodies` iterates `toArray`.
 - Requires lean-kb v0.2.0: `NonBlank.lit`, `Kb.containsSecret` and `LeanKb.Agreement`,
   and no `LeanUtil.joinSep`.
 - `Core.Check`'s private `dups` is the public `LeanSpec.Core.duplicates`.
