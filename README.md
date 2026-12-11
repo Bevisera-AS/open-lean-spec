@@ -138,6 +138,9 @@ a signature; commit the statement next to the spec so the commit binds it.
 
 Worked examples: [`LeanSpec/Logic/Demo/Theme.lean`](LeanSpec/Logic/Demo/Theme.lean)
 and [`TempConverter.lean`](LeanSpec/Logic/Demo/TempConverter.lean).
+[`Hydrology.lean`](LeanSpec/Logic/Demo/Hydrology.lean) is the pattern for a domain
+vocabulary: quantities indexed by their unit, three `@[grind]` predicates, requirements
+written in them, and `grind` for every proof and counter-model.
 
 ## Read-back (proposed)
 

@@ -28,6 +28,7 @@ closure is these two and `Lean`, so a bench workspace builds it in seconds.
 lean_lib LeanSpec where
   globs := #[`LeanSpec, `LeanSpec.Core, .submodules `LeanSpec.Core,
     `LeanSpec.Logic.Core, `LeanSpec.Logic.Demo.TempConverter, `LeanSpec.Logic.Demo.Lru,
+    `LeanSpec.Logic.Demo.Hydrology,
     .submodules `LeanSpec.Spec]
 
 /-- What carries a non-standard axiom on purpose: the Theme demo's `@[sign_off]`

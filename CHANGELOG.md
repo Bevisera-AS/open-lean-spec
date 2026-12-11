@@ -13,6 +13,9 @@ development (see `LeanSpec/Kb.lean`'s trust-boundary note).
 ## [Unreleased]
 
 ### Added
+- `LeanSpec/Logic/Demo/Hydrology.lean`: a worked domain vocabulary. Quantities are
+  indexed by their unit, the vocabulary is three `@[grind]` predicates, and `grind`
+  closes the three rows of a one-step bucket model and refutes three wrong designs.
 - `LeanSpec/Spec/Layering.lean`: the layering of the five packages (lean-spec,
   lean-agent, lean-kb, lean-spec-agent, business-kb) as a spec, with the two memory
   planes, reflect and provenance. `today` is a counter-model and `proposal` a model;
