@@ -35,7 +35,7 @@
 # Once `build-ci-image` has run once, set the project variable LEAN_CI_IMAGE to
 # the pushed image -- pinned by digest, e.g.
 #
-#   registry.gitlab.com/bevisera/lean-spec/ci:v4.35.0@sha256:<digest>
+#   registry.gitlab.com/bevisera/lean-spec/ci:v4.37.0-rc2@sha256:<digest>
 #
 # and the install steps become no-ops.
 

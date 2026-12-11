@@ -79,7 +79,7 @@ elab "#no_identical_bodies" : command => do
   let env ← getEnv
   let mut seen : Std.HashMap (Expr × Expr) Name := {}
   let mut clashes : Array MessageData := #[]
-  for (n, ci) in env.constants.map₁.toList do
+  for (n, ci) in env.constants.map₁.toArray do
     let some idx := env.getModuleIdxFor? n | continue
     unless ourModule env.header.moduleNames[idx.toNat]! do continue
     let .defnInfo d := ci | continue

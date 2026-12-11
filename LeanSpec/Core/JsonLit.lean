@@ -32,7 +32,10 @@ private partial def text : TSyntax `json → MacroM String
       | `(jsonIdent| $k:str) => pure (Json.str k.getString).compress
       | _ => Macro.throwUnsupported
     let vs ← vs.mapM text
-    pure s!"\{{",".intercalate ((ks.zip vs).toList.map fun (k, v) => k ++ ":" ++ v)}}"
+    -- Last key wins, as in the stock macro; `Json.parse` (Lean 4.37) rejects duplicates.
+    let kvs := (ks.zip vs).toList
+    let kvs := kvs.zipIdx.filter (fun ((k, _), i) => !(kvs.drop (i + 1)).any (·.1 == k))
+    pure s!"\{{",".intercalate (kvs.map fun ((k, v), _) => k ++ ":" ++ v)}}"
   | _ => Macro.throwUnsupported
 
 macro_rules
